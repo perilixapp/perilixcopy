@@ -1,0 +1,394 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /**
+   * Linear Design System - Authentic Recreation
+   * Precise color matching and interaction patterns
+   */
+  :root {
+    --background: 0 0% 3.9%;
+    --foreground: 0 0% 98%;
+
+    --card: 0 0% 3.9%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 0 0% 3.9%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 250 100% 80%;
+    --primary-foreground: 0 0% 9%;
+
+    --secondary: 0 0% 8%;
+    --secondary-foreground: 0 0% 98%;
+
+    --muted: 0 0% 8%;
+    --muted-foreground: 0 0% 45%;
+
+    --accent: 0 0% 8%;
+    --accent-foreground: 0 0% 98%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 0 0% 8%;
+    --input: 0 0% 8%;
+    --ring: 250 100% 80%;
+
+    --radius: 0.5rem;
+
+    /* Linear's exact color palette */
+    --gray-950: 0 0% 3%;
+    --gray-900: 0 0% 5%;
+    --gray-850: 0 0% 7%;
+    --gray-800: 0 0% 8%;
+    --gray-750: 0 0% 10%;
+    --gray-700: 0 0% 13%;
+    --gray-600: 0 0% 25%;
+    --gray-500: 0 0% 45%;
+    --gray-400: 0 0% 65%;
+    --gray-300: 0 0% 80%;
+    --gray-200: 0 0% 90%;
+    --gray-100: 0 0% 95%;
+    --gray-50: 0 0% 98%;
+
+    /* Linear's signature purple/violet */
+    --violet-500: 250 100% 80%;
+    --violet-600: 250 100% 75%;
+    --violet-400: 250 100% 85%;
+    --violet-300: 250 100% 90%;
+
+    /* Linear's accent colors */
+    --blue-500: 213 100% 70%;
+    --blue-600: 213 100% 65%;
+    --blue-400: 213 100% 75%;
+
+    --purple-500: 250 100% 80%;
+    --purple-600: 250 100% 75%;
+    --purple-400: 250 100% 85%;
+
+    /* Linear sidebar specific colors */
+    --sidebar-background: 0 0% 3.9%;
+    --sidebar-foreground: 0 0% 65%;
+    --sidebar-primary: 250 100% 80%;
+    --sidebar-primary-foreground: 0 0% 9%;
+    --sidebar-accent: 0 0% 8%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 0 0% 8%;
+    --sidebar-ring: 250 100% 80%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family:
+      "Inter",
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      "Roboto",
+      "Oxygen",
+      "Ubuntu",
+      "Cantarell",
+      "Fira Sans",
+      "Droid Sans",
+      "Helvetica Neue",
+      sans-serif;
+  }
+
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--gray-900));
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--gray-700));
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--gray-600));
+  }
+
+  /* Linear-style glow effects */
+  .glow-violet {
+    box-shadow: 0 0 20px hsl(var(--violet-500) / 0.15);
+  }
+
+  .glow-blue {
+    box-shadow: 0 0 20px hsl(var(--blue-500) / 0.15);
+  }
+
+  /* Linear-inspired animations */
+  .animate-fade-in {
+    animation: linearFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .animate-slide-in {
+    animation: linearSlideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .animate-slide-up {
+    animation: linearSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .animate-scale-in {
+    animation: linearScaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes linearFadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes linearSlideUp {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes linearScaleIn {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes linearSlideIn {
+    from {
+      opacity: 0;
+      transform: translateX(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* Linear-style gradients */
+  .gradient-bg {
+    background:
+      radial-gradient(
+        ellipse 100% 100% at 50% 0%,
+        hsl(var(--violet-500) / 0.08),
+        transparent 60%
+      ),
+      radial-gradient(
+        ellipse 60% 60% at 100% 0%,
+        hsl(var(--blue-500) / 0.04),
+        transparent 60%
+      );
+  }
+
+  .linear-gradient-border {
+    position: relative;
+    background-clip: padding-box;
+    border: 1px solid transparent;
+  }
+
+  .linear-gradient-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      hsl(var(--violet-500) / 0.2),
+      hsl(var(--blue-500) / 0.1)
+    );
+    border-radius: inherit;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: xor;
+    -webkit-mask-composite: xor;
+  }
+
+  .linear-shimmer {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      hsl(var(--violet-500) / 0.04),
+      transparent
+    );
+    background-size: 200% 100%;
+    animation: shimmer 3s infinite;
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  /* Text selection */
+  ::selection {
+    background: hsl(var(--blue-500) / 0.2);
+    color: hsl(var(--foreground));
+  }
+
+  /* Focus styles */
+  :focus-visible {
+    outline: 2px solid hsl(var(--blue-500));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Linear button styles */
+  .btn-primary {
+    @apply bg-violet-500 text-black hover:bg-violet-400 transition-all duration-200 ease-out;
+    @apply font-medium rounded-md px-4 py-2 text-sm;
+    @apply active:scale-[0.98] shadow-sm;
+    @apply border border-violet-500 hover:border-violet-400;
+  }
+
+  .btn-secondary {
+    @apply bg-gray-800 text-gray-100 border border-gray-700 hover:bg-gray-750 hover:border-gray-600;
+    @apply transition-all duration-200 ease-out font-medium rounded-md px-4 py-2 text-sm;
+    @apply active:scale-[0.98];
+  }
+
+  .btn-accent {
+    @apply bg-violet-500 text-black hover:bg-violet-400;
+    @apply transition-all duration-200 ease-out;
+    @apply font-medium rounded-md px-4 py-2 text-sm;
+    @apply active:scale-[0.98] shadow-sm;
+    @apply border border-violet-500 hover:border-violet-400;
+  }
+
+  .btn-ghost {
+    @apply bg-transparent text-gray-400 hover:text-gray-200 hover:bg-gray-800;
+    @apply transition-all duration-200 ease-out font-medium rounded-md px-4 py-2 text-sm;
+    @apply border border-transparent hover:border-gray-700;
+  }
+
+  /* Linear card styles */
+  .card-linear {
+    @apply bg-gray-850 border border-gray-800 rounded-lg;
+    @apply transition-all duration-200 ease-out;
+    @apply hover:bg-gray-800 hover:border-gray-700;
+  }
+
+  .card-interactive {
+    @apply card-linear cursor-pointer;
+    @apply hover:translate-y-[-1px] hover:shadow-lg hover:shadow-black/20;
+  }
+
+  /* Linear input styles */
+  .input-linear {
+    @apply bg-gray-850 border border-gray-800 rounded-md px-3 py-2 text-sm;
+    @apply text-gray-100 placeholder:text-gray-500;
+    @apply focus:border-violet-500 focus:ring-1 focus:ring-violet-500 focus:outline-none;
+    @apply transition-all duration-200;
+  }
+
+  /* Linear text styles */
+  .text-linear-gradient {
+    @apply bg-gradient-to-r from-gray-100 to-gray-300 bg-clip-text text-transparent;
+  }
+
+  .text-violet-gradient {
+    @apply bg-gradient-to-r from-violet-400 to-violet-300 bg-clip-text text-transparent;
+  }
+
+  .text-red-gradient {
+    @apply bg-gradient-to-r from-red-400 to-orange-400 bg-clip-text text-transparent;
+  }
+
+  /* Linear layout elements */
+  .linear-nav {
+    @apply border-b border-gray-800 bg-gray-950/80 backdrop-blur-sm;
+  }
+
+  .linear-section {
+    @apply py-16 lg:py-24;
+  }
+
+  .linear-container {
+    @apply max-w-6xl mx-auto px-4 lg:px-8;
+  }
+
+  /* Linear hover effects */
+  .hover-lift {
+    @apply transition-all duration-200 ease-out;
+    @apply hover:translate-y-[-2px];
+  }
+
+  .hover-glow {
+    @apply transition-all duration-200 ease-out;
+    @apply hover:shadow-lg hover:shadow-violet-500/10;
+  }
+
+  /* Blur paywall styles */
+  .content-blur {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .content-blur .blur-content {
+    filter: blur(4px);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .content-blur .first-line-visible {
+    filter: none;
+    position: relative;
+    z-index: 2;
+    background: inherit;
+    padding-bottom: 8px;
+    margin-bottom: -8px;
+  }
+
+  .paywall-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60%;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(5, 5, 5, 0.2) 30%,
+      rgba(5, 5, 5, 0.6) 70%,
+      rgba(5, 5, 5, 0.95) 100%
+    );
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 2rem;
+    z-index: 10;
+  }
+}
