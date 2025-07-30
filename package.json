@@ -21,18 +21,19 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@stripe/react-stripe-js": "^2.4.0",
+    "@stripe/stripe-js": "^2.4.0",
     "bcryptjs": "^3.0.2",
+    "dotenv": "^17.2.1",
     "express": "^4.18.2",
     "firebase": "^12.0.0",
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.0.2",
     "openai": "^5.10.1",
     "pdf2pic": "^3.2.0",
-    "tesseract.js": "^6.0.1",
-    "zod": "^3.23.8",
     "stripe": "^14.0.0",
-    "@stripe/react-stripe-js": "^2.4.0",
-    "@stripe/stripe-js": "^2.4.0"
+    "tesseract.js": "^6.0.1",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
     "@hookform/resolvers": "^3.9.0",
@@ -76,6 +77,7 @@
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@types/three": "^0.176.0",
+    "@vercel/node": "^5.3.7",
     "@vitejs/plugin-react-swc": "^3.5.0",
     "autoprefixer": "^10.4.21",
     "class-variance-authority": "^0.7.1",
