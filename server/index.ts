@@ -19,27 +19,25 @@ export function createServer() {
   app.use(express.urlencoded({ extended: true }));
 
   // Example API routes
-  app.get("/api/ping", (_req, res) => {
+  app.get("/ping", (_req, res) => {
     res.json({ message: "Hello from Express server v2!" });
   });
 
-  app.get("/api/demo", handleDemo);
+  app.get("/demo", handleDemo);
 
   // Auth API routes
-  app.post("/api/auth/signup", handleSignUp);
-  app.post("/api/auth/signin", handleSignIn);
-  app.get("/api/auth/user", handleGetUser);
+  app.post("/auth/signup", handleSignUp);
+  app.post("/auth/signin", handleSignIn);
+  app.get("/auth/user", handleGetUser);
 
   // Resume analysis API routes
-  app.use("/api/analysis", analysisRoutes);
-
-
+  app.use("/analysis", analysisRoutes);
 
   // Stripe API routes
-  app.post("/api/stripe/create-checkout-session", createCheckoutSession);
-  app.post("/api/stripe/create-onetime-payment", createOneTimePayment);
-  app.get("/api/stripe/session-status", getSessionStatus);
-  app.post("/api/stripe/webhook", handleWebhook);
+  app.post("/stripe/create-checkout-session", createCheckoutSession);
+  app.post("/stripe/create-onetime-payment", createOneTimePayment);
+  app.get("/stripe/session-status", getSessionStatus);
+  app.post("/stripe/webhook", handleWebhook);
 
   return app;
 }
