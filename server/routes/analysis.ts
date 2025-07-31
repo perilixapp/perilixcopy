@@ -4,10 +4,22 @@ import { userStore } from '../userStore';
 
 const router = Router();
 
-// Initialize OpenAI client with your API key
-const openai = new OpenAI({
-  apiKey: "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",
-});
+// Initialize OpenAI client with environment variable
+let openai: OpenAI | null = null;
+let openaiError: string | null = null;
+
+try {
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error('OPENAI_API_KEY environment variable is not set');
+  }
+  openai = new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY,
+  });
+  console.log('OpenAI client initialized successfully');
+} catch (error) {
+  console.error('Failed to initialize OpenAI client:', error);
+  openaiError = error.message || 'Unknown OpenAI initialization error';
+}
 
 // Resume analysis endpoint
 router.post('/analyze', async (req, res) => {
@@ -44,10 +56,37 @@ router.post('/analyze', async (req, res) => {
     console.log('User ID:', userId || 'Anonymous');
     console.log('=== END SERVER DEBUG ===');
 
+    // Check if OpenAI is available
+    if (!openai) {
+      return res.status(500).json({
+        error: 'OpenAI service is not available',
+        code: 'OPENAI_UNAVAILABLE',
+        details: openaiError || 'OpenAI client not initialized'
+      });
+    }
+
     // Validate input
     if (!resumeText || !jobDescription) {
       return res.status(400).json({
-        error: 'Resume text and job description are required'
+        error: 'Resume text and job description are required',
+        code: 'MISSING_INPUT'
+      });
+    }
+
+    // Validate input length
+    if (resumeText.trim().length < 50) {
+      return res.status(400).json({
+        error: 'Resume text must be at least 50 characters long',
+        code: 'RESUME_TOO_SHORT',
+        received: resumeText.length
+      });
+    }
+
+    if (jobDescription.trim().length < 20) {
+      return res.status(400).json({
+        error: 'Job description must be at least 20 characters long',
+        code: 'JOB_DESC_TOO_SHORT',
+        received: jobDescription.length
       });
     }
 
@@ -156,7 +195,8 @@ router.post('/analyze', async (req, res) => {
     // Generic error response
     res.status(500).json({
       error: 'Failed to analyze resume. Please try again.',
-      code: 'ANALYSIS_FAILED'
+      code: 'ANALYSIS_FAILED',
+      details: error.message || 'Unknown error'
     });
   }
 });
@@ -364,6 +404,26 @@ router.get('/health', (req, res) => {
     service: 'resume-analysis',
     timestamp: new Date().toISOString()
   });
+});
+
+// Test endpoint to check if basic functionality works
+router.post('/test', (req, res) => {
+  try {
+    console.log('Test endpoint called with body:', req.body);
+    res.json({
+      success: true,
+      message: 'Test endpoint working',
+      receivedData: req.body,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('Test endpoint error:', error);
+    res.status(500).json({
+      error: 'Test endpoint failed',
+      details: error.message,
+      timestamp: new Date().toISOString()
+    });
+  }
 });
 
 export default router;

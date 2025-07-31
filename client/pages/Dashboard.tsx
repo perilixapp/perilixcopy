@@ -101,18 +101,8 @@ export default function Dashboard({ isDemo = false, onExitDemo }: DashboardProps
   const handleUnlockContent = async () => {
     console.log('handleUnlockContent clicked - opening Stripe checkout');
 
-    // Save current analysis results to sessionStorage before payment
-    if (analysisResult) {
-      sessionStorage.setItem('perilixPendingAnalysis', JSON.stringify({
-        analysisResult,
-        rewrittenResume,
-        bestFitRoles,
-        resumeText,
-        resumeFile: resumeFile ? { name: resumeFile.name, size: resumeFile.size } : null,
-        jobDescription,
-        companyName
-      }));
-    }
+    // No need to save analysis results - keep them in component state
+    // The current analysis results will remain in memory during payment
 
     // For $3 one-time payment
     setCheckoutType('onetime');
@@ -129,18 +119,8 @@ export default function Dashboard({ isDemo = false, onExitDemo }: DashboardProps
       return;
     }
 
-    // Save current analysis results to sessionStorage before payment
-    if (analysisResult) {
-      sessionStorage.setItem('perilixPendingAnalysis', JSON.stringify({
-        analysisResult,
-        rewrittenResume,
-        bestFitRoles,
-        resumeText,
-        resumeFile: resumeFile ? { name: resumeFile.name, size: resumeFile.size } : null,
-        jobDescription,
-        companyName
-      }));
-    }
+    // No need to save analysis results - keep them in component state
+    // The current analysis results will remain in memory during payment
 
     console.log('Opening subscription checkout');
     setCheckoutType('subscription');
@@ -156,22 +136,19 @@ export default function Dashboard({ isDemo = false, onExitDemo }: DashboardProps
     setPaymentSessionId(null);
     setIsContentUnlocked(true);
 
-    // Clean up saved analysis data
-    sessionStorage.removeItem('perilixPendingAnalysis');
-
     // For one-time payments, set session unlock for ONE analysis only
     if (checkoutType === 'onetime') {
       setHasSessionUnlock(true);
 
       // If there's already an analysis result, they're paying to unlock it
       if (analysisResult) {
-        // Set a special flag to show they paid to unlock existing results
+        // Set flags to show they paid to unlock current results
         sessionStorage.setItem('perilixOneTimeUnlock', 'true');
-        sessionStorage.setItem('perilixAnalysesUsed', '0'); // They haven't "used" it yet, just unlocked it
+        sessionStorage.setItem('perilixAnalysesUsed', '1'); // Mark this analysis as used
         sessionStorage.setItem('perilixResultsUnlocked', 'true'); // Flag to show current results
-        setOneTimeAnalysesUsed(0);
+        setOneTimeAnalysesUsed(1); // They've now used their one analysis
         toast.success("Payment successful! Analysis results unlocked.");
-        console.log('✅ One-time payment: Results should be unblurred now!');
+        console.log('✅ One-time payment: Current analysis results unlocked!');
       } else {
         // No existing analysis, give them a fresh analysis
         setOneTimeAnalysesUsed(0);
@@ -208,53 +185,47 @@ export default function Dashboard({ isDemo = false, onExitDemo }: DashboardProps
     const paymentType = sessionStorage.getItem('perilixPaymentType');
 
     if (paymentSuccess === 'true' && paymentSessionId) {
-      console.log('🎉 PAYMENT SUCCESS DETECTED! Unblurring content immediately');
+      console.log('🎉 PAYMENT SUCCESS DETECTED! Unblurring current analysis results');
 
-      // Restore analysis results from sessionStorage
-      const savedAnalysis = sessionStorage.getItem('perilixPendingAnalysis');
-      if (savedAnalysis) {
-        try {
-          const parsed = JSON.parse(savedAnalysis);
-          setAnalysisResult(parsed.analysisResult);
-          setRewrittenResume(parsed.rewrittenResume || '');
-          setBestFitRoles(parsed.bestFitRoles || []);
-          setResumeText(parsed.resumeText || '');
-          setJobDescription(parsed.jobDescription || '');
-          setCompanyName(parsed.companyName || '');
-          console.log('✅ Analysis results restored after payment');
-        } catch (error) {
-          console.error('Error restoring analysis results:', error);
-        }
-      }
+      // DO NOT restore old analysis results - keep current analysis in component state
+      // The analysisResult state already contains the fresh analysis the user just paid for
 
       // IMMEDIATELY UNBLUR CONTENT
       setIsContentUnlocked(true);
       setHasSessionUnlock(true);
 
-      console.log('🔓 Content unlocked! analysisResult exists:', !!analysisResult);
+      console.log('🔓 Content unlocked! Current analysisResult exists:', !!analysisResult);
       console.log('🔓 isContentUnlocked set to:', true);
 
       if (paymentType === 'onetime') {
-        setOneTimeAnalysesUsed(0);
+        // Mark the current analysis as used since they paid for it
+        setOneTimeAnalysesUsed(1);
+        sessionStorage.setItem('perilixOneTimeUnlock', 'true');
+        sessionStorage.setItem('perilixAnalysesUsed', '1');
+        sessionStorage.setItem('perilixResultsUnlocked', 'true');
         toast.success("Payment successful! Analysis results unlocked.");
       } else {
+        // For subscription, give unlimited access
+        const expirationDate = new Date();
+        expirationDate.setDate(expirationDate.getDate() + 30);
+        sessionStorage.setItem('perilixSubscriptionActive', 'true');
+        sessionStorage.setItem('perilixSubscriptionExpires', expirationDate.toISOString());
         toast.success("Monthly subscription activated! Unlimited access for 30 days.");
       }
 
-      // Clean up payment success flags (but keep analysis results!)
+      // Clean up payment success flags and any old cached analysis
       sessionStorage.removeItem('perilixPaymentSuccess');
       sessionStorage.removeItem('perilixPaymentSessionId');
       sessionStorage.removeItem('perilixPaymentType');
-      // DON'T remove perilixPendingAnalysis yet - keep it as backup
+      sessionStorage.removeItem('perilixPendingAnalysis'); // Remove old cached analysis
     }
-  }, []);
+  }, [analysisResult]); // Add analysisResult as dependency to ensure we have current results
 
   // Check user's subscription status and session unlock
   React.useEffect(() => {
     // Check for subscription access first (highest priority)
     const sessionSubscriptionValid = checkSubscriptionValidity();
-    const hasActiveSubscription = user?.isPremium ||
-      (user?.subscription && user?.subscription.status === 'active');
+    const hasActiveSubscription = user?.usage?.isPremium;
 
     if (sessionSubscriptionValid || hasActiveSubscription || isDemo) {
       setHasSessionUnlock(true);
@@ -489,8 +460,7 @@ This is a ${resumeFile.type} file that the user uploaded. Please analyze this re
       // Track usage only for one-time payments, not for valid subscription users
       const subscriptionActive = sessionStorage.getItem('perilixSubscriptionActive') === 'true';
       const subscriptionExpires = sessionStorage.getItem('perilixSubscriptionExpires');
-      const hasActiveSubscription = user?.isPremium ||
-        (user?.subscription && user?.subscription.status === 'active');
+      const hasActiveSubscription = user?.usage?.isPremium;
 
       // Check if session subscription is still valid
       let sessionSubscriptionValid = false;
@@ -507,21 +477,26 @@ This is a ${resumeFile.type} file that the user uploaded. Please analyze this re
         // Track usage for one-time payments only
         const oneTimeUnlock = sessionStorage.getItem('perilixOneTimeUnlock') === 'true';
         if (oneTimeUnlock) {
-          // Clear the "results unlocked" flag since they're running a new analysis
-          sessionStorage.removeItem('perilixResultsUnlocked');
-
-          // Only increment if they haven't already used their analysis
-          if (oneTimeAnalysesUsed === 0) {
+          // Check if they've already used their one-time analysis
+          const currentUsage = parseInt(sessionStorage.getItem('perilixAnalysesUsed') || '0');
+          
+          if (currentUsage === 0) {
+            // This is their first analysis after payment - mark it as used
             const newUsageCount = 1;
             setOneTimeAnalysesUsed(newUsageCount);
             sessionStorage.setItem('perilixAnalysesUsed', newUsageCount.toString());
-            setIsContentUnlocked(false); // Lock for future analyses
+            sessionStorage.removeItem('perilixResultsUnlocked'); // Clear unlock flag for future analyses
+            setIsContentUnlocked(true); // Keep current analysis unlocked
             toast.success("Analysis complete! Your one-time analysis has been used.");
           } else {
-            toast.success("Analysis complete!");
+            // They've already used their analysis - this shouldn't happen if UI is working correctly
+            setIsContentUnlocked(false);
+            toast.error("You've already used your one-time analysis. Please purchase another to continue.");
           }
         } else {
-          toast.success("Analysis complete!");
+          // No payment made - analysis should be blurred
+          setIsContentUnlocked(false);
+          toast.success("Analysis complete! Pay $3 to unlock results.");
         }
       }
     } catch (error) {
@@ -650,8 +625,7 @@ This is a ${resumeFile.type} file that the user uploaded. Please analyze this re
     // Check unlock status after reset
     const subscriptionActive = sessionStorage.getItem('perilixSubscriptionActive') === 'true';
     const subscriptionExpires = sessionStorage.getItem('perilixSubscriptionExpires');
-    const hasActiveSubscription = user?.isPremium ||
-      (user?.subscription && user?.subscription.status === 'active');
+    const hasActiveSubscription = user?.usage?.isPremium;
 
     // Check if session subscription is still valid
     let sessionSubscriptionValid = false;
@@ -669,11 +643,11 @@ This is a ${resumeFile.type} file that the user uploaded. Please analyze this re
       const oneTimeUnlock = sessionStorage.getItem('perilixOneTimeUnlock') === 'true';
       const analysesUsed = parseInt(sessionStorage.getItem('perilixAnalysesUsed') || '0');
 
-      if (oneTimeUnlock) {
-        // For one-time payments, check if they've used their analysis
-        setIsContentUnlocked(analysesUsed < 1);
+      if (oneTimeUnlock && analysesUsed < 1) {
+        // They have a one-time unlock and haven't used it yet
+        setIsContentUnlocked(true);
       } else {
-        // No payment, no access
+        // Either no payment or they've used their one-time analysis
         setIsContentUnlocked(false);
       }
     }
@@ -1177,7 +1151,7 @@ Bachelor's in Computer Science (2018)"
               </div>
               <div className="inline-block p-2 bg-blue-500/10 border border-blue-500/20 rounded-lg">
                 <p className="text-blue-300 text-xs">
-                  {user?.isPremium || (user?.subscription?.status === 'active') ? (
+                  {user?.usage?.isPremium ? (
                     <span className="font-semibold text-green-300">Monthly Unlimited: Unlimited analyses</span>
                   ) : subscriptionDaysLeft !== null ? (
                     <span className="font-semibold text-green-300">

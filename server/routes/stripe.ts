@@ -3,13 +3,13 @@ import Stripe from 'stripe';
 import { userStore } from '../userStore';
 
 // Initialize Stripe with your secret key
-const STRIPE_KEY = process.env.STRIPE_SECRET_KEY;
+const STRIPE_KEY = process.env.VITE_STRIPE_SECRET_KEY;
 if (!STRIPE_KEY) {
-  throw new Error('STRIPE_SECRET_KEY environment variable is required');
+  throw new Error('VITE_STRIPE_SECRET_KEY environment variable is required');
 }
 // console.log('🔑 Stripe key loaded:', STRIPE_KEY.substring(0, 20) + '...');
 const stripe = new Stripe(STRIPE_KEY, {
-  apiVersion: '2024-06-20',
+  apiVersion: '2023-10-16',
 });
 
 const YOUR_DOMAIN = process.env.NODE_ENV === 'production' 
@@ -110,7 +110,6 @@ export const getSessionStatus: RequestHandler = async (req, res) => {
   }
 };
 
-// Fulfill checkout - grant subscription perks
 async function fulfillCheckout(sessionId: string) {
   console.log('Fulfilling Checkout Session', sessionId);
 
@@ -121,7 +120,7 @@ async function fulfillCheckout(sessionId: string) {
     });
 
     // Check if fulfillment has already been performed
-    const userId = checkoutSession.metadata?.userId;
+    const userId = (checkoutSession.metadata as any)?.userId;
     if (!userId) {
       console.error('No user ID found in session metadata');
       return;
@@ -133,7 +132,7 @@ async function fulfillCheckout(sessionId: string) {
       await userStore.updateUserSubscription(userId, {
         status: 'active',
         stripeCustomerId: checkoutSession.customer as string,
-        stripeSubscriptionId: checkoutSession.subscription?.id || null,
+        stripeSubscriptionId: (checkoutSession.subscription as any)?.id || null,
         currentPeriodStart: new Date(),
         currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
         plan: 'monthly_unlimited',
@@ -174,7 +173,7 @@ export const handleWebhook: RequestHandler = async (req, res) => {
       if (invoice.subscription) {
         // Handle successful subscription renewal
         const subscription = await stripe.subscriptions.retrieve(invoice.subscription as string);
-        const userId = subscription.metadata?.userId;
+        const userId = (subscription.metadata as any)?.userId;
 
         if (userId) {
           await userStore.updateUserSubscription(userId, {
@@ -190,7 +189,7 @@ export const handleWebhook: RequestHandler = async (req, res) => {
       const failedInvoice = event.data.object as Stripe.Invoice;
       if (failedInvoice.subscription) {
         const subscription = await stripe.subscriptions.retrieve(failedInvoice.subscription as string);
-        const userId = subscription.metadata?.userId;
+        const userId = (subscription.metadata as any)?.userId;
 
         if (userId) {
           await userStore.updateUserSubscription(userId, {
@@ -202,7 +201,7 @@ export const handleWebhook: RequestHandler = async (req, res) => {
 
     case 'customer.subscription.deleted':
       const deletedSubscription = event.data.object as Stripe.Subscription;
-      const userId = deletedSubscription.metadata?.userId;
+      const userId = (deletedSubscription.metadata as any)?.userId;
 
       if (userId) {
         await userStore.updateUserSubscription(userId, {

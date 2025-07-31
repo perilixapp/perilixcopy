@@ -15,22 +15,10 @@ export default function PaymentSuccess() {
       sessionStorage.setItem('perilixPaymentSessionId', sessionId);
       sessionStorage.setItem('perilixPaymentType', paymentType || 'subscription');
       
-      // For one-time payments, set unlock flags
-      if (paymentType === 'onetime') {
-        sessionStorage.setItem('perilixOneTimeUnlock', 'true');
-        sessionStorage.setItem('perilixAnalysesUsed', '0');
-        sessionStorage.setItem('perilixResultsUnlocked', 'true');
-      } else {
-        // For subscription payments
-        const expirationDate = new Date();
-        expirationDate.setDate(expirationDate.getDate() + 30);
-        sessionStorage.setItem('perilixSubscriptionActive', 'true');
-        sessionStorage.setItem('perilixSubscriptionExpires', expirationDate.toISOString());
-      }
-
-      console.log('💳 Payment success detected, redirecting back to dashboard with unlock flags');
+      console.log('💳 Payment success detected, redirecting back to dashboard');
       
       // Redirect back to dashboard immediately
+      // The dashboard will handle setting the appropriate unlock flags
       navigate('/dashboard', { replace: true });
     }
   }, [navigate]);
