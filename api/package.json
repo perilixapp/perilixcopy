@@ -1,0 +1,10 @@
+{
+  "name": "perilx-api",
+  "version": "1.0.0",
+  "description": "Serverless API functions for PerilixAI",
+  "main": "index.js",
+  "dependencies": {
+    "openai": "^4.0.0",
+    "stripe": "^14.0.0"
+  }
+}
